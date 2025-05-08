@@ -1,4 +1,10 @@
 .DS_Store
+dataset_capturestage/
+work_dirs
+show_dirs
+*__pycache__*
+test_dataloader_*
+*.onnx
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
