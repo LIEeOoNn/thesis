@@ -7,6 +7,7 @@ ensemble_size=3
 denoise_steps=10
 seed=0
 domain="indoor"
+drop="geowizOutputs"
 
 # Parse arguments like in=..., out=..., ens=..., denoise=..., seed=..., domain=...
 for arg in "$@"; do
@@ -17,6 +18,7 @@ for arg in "$@"; do
         denoise=*) denoise_steps="${arg#*=}" ;;
         seed=*) seed="${arg#*=}" ;;
         domain=*) domain="${arg#*=}" ;;
+        drop=*) drop="${arg#*=}" ;;
         *) echo "Warning: Unknown argument $arg" ;;
     esac
 done
@@ -47,4 +49,4 @@ rm -rf "${output_dir}/normal_npy"
 
 # upload the output
 
-rclone copy "${output_dir}/normal_colored" geowizDropbox:geowizOutputs --progress 
+rclone copy "${output_dir}/normal_colored" geowizDropbox:"${drop}" --progress 
