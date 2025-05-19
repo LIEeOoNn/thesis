@@ -10,22 +10,30 @@
 
 # Low Prio 
 
-# Remote access to pool
+# Remote access to pool or other worksation
 
-
-
-
-
-ssh connection pool: 
+1. general connection into the uni network  
 ```bash 
-$ shh [username]@[ssh-server]
+$ TERM=xterm-256color ssh peplaul0@login-stud.informatik.uni-bonn.de
 ```
 
-ssh dynamic proxy 
-1. create tunnel 
-```bash
-$ ssh -Dlocalhost:8888 username@login-stud.informatik.uni-bonn.de
-```
-replace "username" with your user name 
-2. use tunnel 
-Config in your web browser `localhost:8888` as the Socks V5 proxy. 
+2. to specify a pc: 
+```bash 
+$ ssh full-pc-name.informatik.uni-bonn.de 
+  e.g. 
+$ ssh pool-u-042-01.informatik.uni-bonn.de
+  e.g. with a specific account 
+$ ssh student-peplau@muntanitz.informatik.uni-bonn.de
+``` 
+Full pc names: 
+https://gsg.informatik.uni-bonn.de/doku.php?id=en::pool:u1.042
+
+## muntanitz pc: 
+user: student-peplau
+pwd: wie immer 
+tür code: 3927
+raum: 3.035a
+
+# How to install geowiz on muntanitz 
+
+
