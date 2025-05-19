@@ -1,7 +1,5 @@
 # High Prio
-1. setup ssh access to Pool Pc
-2. getting GeoWizard to run on Pool-GPUs
-3. test GeoWizard on vci dataset
+1. test GeoWizard on vci dataset
     1. test on full image  (normal image) 
     2. test on only object (masked with rgb) 
     3. eval which prediction is more acc 
