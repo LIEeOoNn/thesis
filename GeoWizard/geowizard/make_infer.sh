@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# Default values 
+input_dir=""
+output_dir=""
+ensemble_size=3
+denoise_steps=10
+seed=0
+domain="indoor"
+
+# Parse arguments like in=..., out=..., ens=..., denoise=..., seed=..., domain=...
+for arg in "$@"; do
+    case $arg in
+        in=*) input_dir="${arg#*=}" ;;
+        out=*) output_dir="${arg#*=}" ;;
+        ens=*) ensemble_size="${arg#*=}" ;;
+        denoise=*) denoise_steps="${arg#*=}" ;;
+        seed=*) seed="${arg#*=}" ;;
+        domain=*) domain="${arg#*=}" ;;
+        *) echo "Warning: Unknown argument $arg" ;;
+    esac
+done
+
+# mandatory inputs 
+if [[ -z "$input_dir" ]]; then 
+	echo "Error: input_dir (in=...) is missing
+	exit 1 
+fi 
+if [[ -z "$output_dir" ]]; then 
+	echo "Error: input_dir (out=...) is missing
+	exit 1 
+fi
+
+# running python 
+python run_infer.py \
+    --input_dir "$input_dir" \
+    --output_dir "$output_dir" \
+    --ensemble_size "$ensemble_size" \
+    --denoise_steps "$denoise_steps" \
+    --seed "$seed" \
+    --domain "$domain"
+
+# deleting depth stuff because for now not needed 
+rm -rf "${output_dir}/depth_colored"
+rm -rf "${output_dir}/depth_npy"
