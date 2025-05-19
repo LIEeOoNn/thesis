@@ -22,12 +22,12 @@ for arg in "$@"; do
 done
 
 # mandatory inputs 
-if [[ -z "$input_dir" ]]; then 
-	echo "Error: input_dir (in=...) is missing
+if [[ -z "$input_dir" ]]; then 
+	echo "Error: input_dir (in=...) is missing"
 	exit 1 
 fi 
-if [[ -z "$output_dir" ]]; then 
-	echo "Error: input_dir (out=...) is missing
+if [[ -z "$output_dir" ]]; then 
+	echo "Error: input_dir (out=...) is missing"
 	exit 1 
 fi
 
@@ -43,3 +43,8 @@ python run_infer.py \
 # deleting depth stuff because for now not needed 
 rm -rf "${output_dir}/depth_colored"
 rm -rf "${output_dir}/depth_npy"
+rm -rf "${output_dir}/normal_npy"
+
+# upload the output
+
+rclone copy "${output_dir}/normal_colored" geowizDropbox:geowizOutputs --progress 
