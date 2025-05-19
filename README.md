@@ -12,9 +12,10 @@ video or images
 
 ## 🔨 Installation
 
-Install 'python=3.11' and 'torch==2.0.1' first then,
 ```bash
-pip install -r requirements_thesis.txt --no-deps
+conda create -n geowiz python=3.9
+conda activate geowiz
+pip install -r requirements_exact.txt 
 ```
 
 ## Training 
