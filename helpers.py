@@ -138,6 +138,7 @@ def softmask_rgb(
     #mask_soft = np.repeat(mask_soft[:, :, np.newaxis], 3, axis=2)
 
     soft_mask_rgb = (rgb * mask_soft).astype(np.uint8)
+    print("masked image")
 
     return soft_mask_rgb
 
@@ -168,18 +169,20 @@ def softmask_dir(inputDir: str, outputDir: str, masksDir:str ,saveMode: int = 1)
         raise ValueError("saveMode must be one of {1, 2, 3}")
 
     os.makedirs(outputDir, exist_ok=True)
+    print("checked for output dir")
     if saveMode == 3:
         npy_output_dir = os.path.join(outputDir, "npy")
         os.makedirs(npy_output_dir, exist_ok=True)
-
+    print("attempting to read directories") 
     images = imreaddir(inputDir)
     masks = imreaddir(masksDir) 
     files = sorted(os.listdir(inputDir))  
-
+    print("images and masks read")
     for i, img in enumerate(images):
         for mask in masks:
             softmask_img = softmask_rgb(img, mask) 
             softmask_bgr = cv2.cvtColor(softmask_img, cv2.COLOR_RGB2BGR)
+            print(F"iteration {i}")
 
             basename = os.path.splitext(files[i])[0]
 
