@@ -141,7 +141,7 @@ def softmask_rgb(
 
     return soft_mask_rgb
 
-def softmask_dir(inputDir: str, outputDir: str, saveMode: int = 1):
+def softmask_dir(inputDir: str, outputDir: str, masksDir:str ,saveMode: int = 1):
     """
     Applies soft masking to all RGB images in a directory and saves the results.
 
@@ -151,6 +151,7 @@ def softmask_dir(inputDir: str, outputDir: str, saveMode: int = 1):
     Args:
         inputDir (str): Path to the input directory containing RGB images and corresponding masks.
         outputDir (str): Path to the directory where the output should be saved.
+        masksDir (str): Path to the directory where the masks to use are saved.
         saveMode (int, optional): Saving behavior:
             - 1: Save as PNG to `outputDir/`
             - 2: Save as NPY to `outputDir/`
@@ -171,24 +172,25 @@ def softmask_dir(inputDir: str, outputDir: str, saveMode: int = 1):
         npy_output_dir = os.path.join(outputDir, "npy")
         os.makedirs(npy_output_dir, exist_ok=True)
 
-    images = imreaddir(inputDir) 
+    images = imreaddir(inputDir)
+    masks = imreaddir(masksDir) 
     files = sorted(os.listdir(inputDir))  
 
     for i, img in enumerate(images):
-        softmask_img = softmask_rgb(img) 
-        softmask_bgr = cv2.cvtColor(softmask_img, cv2.COLOR_RGB2BGR)
+        for mask in masks:
+            softmask_img = softmask_rgb(img, mask) 
+            softmask_bgr = cv2.cvtColor(softmask_img, cv2.COLOR_RGB2BGR)
 
-        basename = os.path.splitext(files[i])[0]
+            basename = os.path.splitext(files[i])[0]
 
-        if saveMode == 1 or saveMode == 3:
-            png_path = os.path.join(outputDir, basename + ".png")
-            cv2.imwrite(png_path, softmask_bgr)
+            if saveMode == 1 or saveMode == 3:
+                png_path = os.path.join(outputDir, basename + ".png")
+                cv2.imwrite(png_path, softmask_bgr)
 
-        if saveMode == 2:
-            npy_path = os.path.join(outputDir, basename + ".npy")
-            np.save(npy_path, softmask_img)
+            if saveMode == 2:
+                npy_path = os.path.join(outputDir, basename + ".npy")
+                np.save(npy_path, softmask_img)
 
-        if saveMode == 3:
-            npy_path = os.path.join(npy_output_dir, basename + ".npy")
-            np.save(npy_path, softmask_img)
-
+            if saveMode == 3:
+                npy_path = os.path.join(npy_output_dir, basename + ".npy")
+                np.save(npy_path, softmask_img)
