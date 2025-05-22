@@ -135,9 +135,9 @@ def softmask_rgb(
     # Normalize to [0,1]
     mask_soft = mask / 255.0
     # Convert to 3-channel mask
-    mask_3c = np.repeat(mask_soft[:, :, np.newaxis], 3, axis=2)
+    #mask_soft = np.repeat(mask_soft[:, :, np.newaxis], 3, axis=2)
 
-    soft_mask_rgb = (rgb * mask_3c).astype(np.uint8)
+    soft_mask_rgb = (rgb * mask_soft).astype(np.uint8)
 
     return soft_mask_rgb
 
