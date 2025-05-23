@@ -1,6 +1,5 @@
 .DS_Store
 dataset_capturestage/
-capturestage/ 
 work_dirs
 show_dirs
 *__pycache__*
