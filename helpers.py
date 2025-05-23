@@ -129,7 +129,8 @@ def softmask_rgb(
     else:
         rgb = rgb_img
     if isinstance(mask_img, str):
-        mask = cv2.imread(mask_img, cv2.IMREAD_GRAYSCALE)
+        #mask = cv2.imread(mask_img, cv2.IMREAD_GRAYSCALE)
+        mask = cv2.imread(mask_img)
     else:
         mask = mask_img
     # Normalize to [0,1]
@@ -177,17 +178,19 @@ def softmask_dir(inputDir: str, outputDir: str, masksDir:str ,saveMode: int = 1)
     images = imreaddir(inputDir)
     masks = imreaddir(masksDir) 
     files = sorted(os.listdir(inputDir))  
-    print("images and masks read")
-    for i, img in enumerate(images):
-        for mask in masks:
+
+    '''for i, img in enumerate(images):
+        for _, mask in enumerate(masks):'''
+    for img, mask, file in zip(images, masks, files):
             softmask_img = softmask_rgb(img, mask) 
             softmask_bgr = cv2.cvtColor(softmask_img, cv2.COLOR_RGB2BGR)
             print(F"iteration {i}")
 
-            basename = os.path.splitext(files[i])[0]
+            basename = os.path.splitext(file)[0]
 
             if saveMode == 1 or saveMode == 3:
                 png_path = os.path.join(outputDir, basename + ".png")
+                print(F"attempting to write image to {png_path}")
                 cv2.imwrite(png_path, softmask_bgr)
 
             if saveMode == 2:
