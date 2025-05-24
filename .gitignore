@@ -1,5 +1,7 @@
 .DS_Store
 dataset_capturestage/
+GeoWizard/geowizard/output/
+GeoWizard/geowizard/input/capturestage/
 work_dirs
 show_dirs
 *__pycache__*
