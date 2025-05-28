@@ -170,21 +170,16 @@ def softmask_dir(inputDir: str, outputDir: str, masksDir:str ,saveMode: int = 1)
         raise ValueError("saveMode must be one of {1, 2, 3}")
 
     os.makedirs(outputDir, exist_ok=True)
-    print("checked for output dir")
     if saveMode == 3:
         npy_output_dir = os.path.join(outputDir, "npy")
         os.makedirs(npy_output_dir, exist_ok=True)
-    print("attempting to read directories") 
     images = imreaddir(inputDir)
     masks = imreaddir(masksDir) 
     files = sorted(os.listdir(inputDir))  
 
-    '''for i, img in enumerate(images):
-        for _, mask in enumerate(masks):'''
     for img, mask, file in zip(images, masks, files):
             softmask_img = softmask_rgb(img, mask) 
             softmask_bgr = cv2.cvtColor(softmask_img, cv2.COLOR_RGB2BGR)
-            print(F"iteration {i}")
 
             basename = os.path.splitext(file)[0]
 

@@ -2,11 +2,14 @@
 dataset_capturestage/
 GeoWizard/geowizard/output/
 GeoWizard/geowizard/input/capturestage/
+*.png
+*.pdf
 work_dirs
 show_dirs
 *__pycache__*
 test_dataloader_*
 *.onnx
+*.vscode
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
