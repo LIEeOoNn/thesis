@@ -43,10 +43,18 @@ python run_infer.py \
     --domain "$domain"
 
 # deleting depth stuff because for now not needed 
-rm -rf "${output_dir}/depth_colored"
-rm -rf "${output_dir}/depth_npy"
-rm -rf "${output_dir}/normal_npy"
+# rm -rf "${output_dir}/depth_colored"
+# rm -rf "${output_dir}/depth_npy"
+# rm -rf "${output_dir}/normal_npy"
 
 # upload the output
-
 rclone copy "${output_dir}/normal_colored" geowizDropbox:"${drop}" --progress 
+
+# e.g. usage 
+# ./make_infer.sh \
+#   in=input/capturestage/frame_00001/rgb \
+#   out=output/frame_00001_10_50_rgb \
+#   ens=10 \
+#   denoise=50 \
+#   domain="indoor" \ 
+#   drop=frame_00001_10_50_rgb \
