@@ -4,6 +4,7 @@ GeoWizard/geowizard/output/
 GeoWizard/geowizard/input/capturestage/
 *.png
 *.pdf
+*.ply
 work_dirs
 show_dirs
 *__pycache__*
