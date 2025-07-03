@@ -2,6 +2,10 @@
 dataset_capturestage/
 GeoWizard/geowizard/output/
 GeoWizard/geowizard/input/capturestage/
+vci/
+VCI Datasets/
+pointclouds/
+randomImages/
 *.png
 *.pdf
 *.ply
