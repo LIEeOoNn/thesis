@@ -10,7 +10,7 @@ print("Has colors:", pcd_raw.has_colors())
 print("Has normals:", pcd_raw.has_normals())
 
 if len(pcd_raw.points) == 0:
-    print("⚠️ Point cloud is empty!")
+    print("Point cloud is empty!")
     exit()
 
 # Get bounding box 
@@ -23,7 +23,7 @@ extent = bbox.get_extent()
 #print(f"After downsampling: {len(pcd_down.points)} points")
 
 #if len(pcd_down.points) == 0:
-#    print("⚠️ All points removed ")
+#    print("All points removed ")
 #    exit()
 
 # Remove statistical outliers
@@ -31,7 +31,7 @@ pcd_clean, ind = pcd_raw.remove_statistical_outlier(nb_neighbors=20, std_ratio=1
 print(f"After outlier removal: {len(pcd_clean.points)} points")
 
 if len(pcd_clean.points) == 0:
-    print("⚠️ All points removed as outliers.")
+    print("All points removed as outliers.")
     exit()
 
 # Save cleaned point cloud
