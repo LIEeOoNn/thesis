@@ -4,6 +4,9 @@ from matplotlib import pyplot as plt
 import logging
 import os
 from typing import Union
+import open3d as o3d
+import json 
+import re
 
 def normalize_normal(normal_input) -> np.ndarray:
     """
@@ -37,13 +40,14 @@ def normalize_normal(normal_input) -> np.ndarray:
     return normalized
 
 
-def imreaddir(path: str, normalize_npy: bool = True) -> list[np.ndarray]:
+def imreaddir(path: str, normalize_npy: bool = True, imread_mode: int = cv2.IMREAD_COLOR_RGB) -> list[np.ndarray]:
     """
     Reads and loads all images from a given directory into a list of NumPy arrays.
 
     Args:
         path (str): Path to the directory containing image files.
         normalize_npy (bool, optional): Whether to normalize .npy files from [-1, 1] to [0, 1]. Defaults to True.
+        imread_mode (int, optional): Flag that specifies the color type of the loaded images. Defaults to cv2.IMREAD_COLOR_RGB.
 
     Returns:
         list[np.ndarray]: List of loaded image arrays.
@@ -67,12 +71,15 @@ def imreaddir(path: str, normalize_npy: bool = True) -> list[np.ndarray]:
         ext = os.path.splitext(file)[1].lower()
         
         if ext in ['.png', '.jpg', '.jpeg']:
-            images.append(cv2.imread(full_path, cv2.IMREAD_COLOR_RGB))
+            images.append(cv2.imread(full_path, imread_mode))
         elif ext == ".npy":
             img = np.load(full_path)
             if normalize_npy:
                 img = (img + 1) / 2 
             images.append(img)
+        elif ext == ".bin":
+            if 1:
+                a=1
         else: 
             logging.error(f"Unsupported file type: {file}")
     return images
@@ -110,6 +117,18 @@ def plot_pred(rows: list[list[np.ndarray]], labels: list[str]):
     plt.subplots_adjust(left=0.1)
     plt.show()
 
+def plot_pred_vertical_(input: list[np.ndarray], rows: list[list[np.ndarray]], labels: list[str]):
+    """
+    Plots a grid of image predictions with labels 
+    
+    Args:
+        input (list[np.ndarray]): list of the input images 
+        rows (list[list[np.ndarray]]): 2D list of images where each sublist represents a row of images.
+        labels (list[str]): List of labels to display for each row.
+    Returns: 
+        None    
+    """
+
 def softmask_rgb(
     rgb_img: Union[str, np.ndarray],
     mask_img: Union[str, np.ndarray]
@@ -129,17 +148,17 @@ def softmask_rgb(
     else:
         rgb = rgb_img
     if isinstance(mask_img, str):
-        #mask = cv2.imread(mask_img, cv2.IMREAD_GRAYSCALE)
-        mask = cv2.imread(mask_img)
+        mask = cv2.imread(mask_img, cv2.IMREAD_GRAYSCALE)
     else:
         mask = mask_img
     # Normalize to [0,1]
     mask_soft = mask / 255.0
-    # Convert to 3-channel mask
-    #mask_soft = np.repeat(mask_soft[:, :, np.newaxis], 3, axis=2)
-
+    # Convert mask to 3 channels if rgb is 3-channel
+    if len(rgb.shape) == 3 and rgb.shape[2] == 3:
+        if len(mask_soft.shape) == 2:
+            mask_soft = np.repeat(mask_soft[:, :, np.newaxis], 3, axis=2)
+    print(f"rgb shape: {rgb.shape} mask_soft: {mask_soft.shape}")
     soft_mask_rgb = (rgb * mask_soft).astype(np.uint8)
-    print("masked image")
 
     return soft_mask_rgb
 
@@ -173,6 +192,7 @@ def softmask_dir(inputDir: str, outputDir: str, masksDir:str ,saveMode: int = 1)
     if saveMode == 3:
         npy_output_dir = os.path.join(outputDir, "npy")
         os.makedirs(npy_output_dir, exist_ok=True)
+
     images = imreaddir(inputDir)
     masks = imreaddir(masksDir) 
     files = sorted(os.listdir(inputDir))  
@@ -195,3 +215,160 @@ def softmask_dir(inputDir: str, outputDir: str, masksDir:str ,saveMode: int = 1)
             if saveMode == 3:
                 npy_path = os.path.join(npy_output_dir, basename + ".npy")
                 np.save(npy_path, softmask_img)
+
+
+def plot_pred_vertical(
+    input: list[np.ndarray],
+    rows: list[list[np.ndarray]],
+    col_labels: list[str],
+    masked: list[np.ndarray] = [],
+    title: str = "", 
+    file: str = "output.pdf"
+):
+    """
+    Plots input images, optional masked images, and predictions from one or more models in a vertical layout.
+
+    Args:
+        input (list[np.ndarray]): List of input images.
+        rows (list[list[np.ndarray]]): List of N model prediction lists. Each inner list must have same length as input.
+        col_labels (list[str]): list of column labels (e.g. ['Input', 'Masked', 'Model 1', ..., 'Model N']).
+                                Must have length == 1 (+1 if masked) + len(rows)
+        masked (list[np.ndarray]): Optional list of masked images.
+        title (str): Optional title of plot 
+    """
+    n_imgs = len(input)
+    n_models = len(rows)
+    has_masked = len(masked) != 0
+    n_cols = 1 + (1 if has_masked else 0) + n_models
+    
+    assert all(len(preds) == n_imgs for preds in rows), "Each model's prediction list must match input length."
+    if has_masked:
+        assert len(masked) == n_imgs, "Masked images list must match input length."
+    assert len(col_labels) == n_cols, "Number of column labels must match number of columns."
+    
+    fig, axes = plt.subplots(
+        nrows=n_imgs,
+        ncols=n_cols,
+        figsize=(n_cols * 3, n_imgs * 3),
+        layout="constrained",
+        gridspec_kw={'wspace': 0.05, 'hspace': 0.05}
+    )
+    
+    if n_imgs == 1:
+        axes = axes[np.newaxis, :]
+
+    for i in range(n_imgs):
+        images = [input[i]]
+        
+        images.extend(rows[m][i] for m in range(n_models))
+        if has_masked:
+            images.append(masked[i])
+        
+        for j in range(n_cols):
+            ax = axes[i,j]
+            ax.imshow(images[j])
+            ax.axis("off")
+            
+            # Add column labels to first row
+            if i == 0:
+                ax.set_title(col_labels[j], fontsize=12, weight='bold')
+
+    if title:
+        plt.suptitle(title, fontsize=14, weight="bold")
+    plt.savefig(file, bbox_inches='tight', dpi=500)
+    #plt.show()
+
+## implementing fusion 
+
+# camera intrinsics 
+def find_intrinsics(cam_id :str, file: str):
+    with open(file, "r") as f:
+        calib_data = json.load(f)
+
+    # Find the camera with this id
+    camera_matrix = []
+    for camera in calib_data["cameras"]:
+        if camera["camera_id"] == cam_id:
+            camera_matrix = camera["intrinsics"]["camera_matrix"]
+            break
+
+    if camera_matrix is None:
+        print(f"Camera ID {cam_id} not found.")
+        return 
+    return camera_matrix
+
+# camera extrinsics 
+def find_extrinsics(cam_id :str, file: str):
+    with open(file, "r") as f:
+        calib_data = json.load(f)
+
+    # Find the camera with this id
+    view_matrix = []
+    for camera in calib_data["cameras"]:
+        if camera["camera_id"] == cam_id:
+            view_matrix = camera["extrinsics"]["view_matrix"]
+            break
+
+    if view_matrix is None:
+        print(f"Camera ID {cam_id} not found.")
+        return 
+    return np.array(view_matrix).reshape(4,4)
+
+def make_pcd(rgb_image: Union[str, np.ndarray],
+             depth_image: Union[str, np.ndarray], 
+             cam_id: str,
+             calib_file: str):
+    # since normals are also represented in rgb i will do what he does 
+    # use something like rgbd only that the rgb=normal i.e. normalD or something like that 
+
+    # Read input
+    if isinstance(rgb_image, str):
+        rgb_img = cv2.imread(rgb_image, cv2.IMREAD_COLOR)
+    else: 
+        rgb_img = rgb_image
+    if isinstance(depth_image, str):
+        depth_img = cv2.imread(depth_image, cv2.IMREAD_UNCHANGED)
+    else: 
+        depth_img = depth_image
+
+    # Resize for speed
+    width = int(1024)
+    height = int(3/4 * width)
+    rgb_img = cv2.resize(rgb_img, (width, height), interpolation=cv2.INTER_AREA)
+    depth_img = cv2.resize(depth_img, (width, height), interpolation=cv2.INTER_AREA)
+
+    # Convert uint8 depth to meters
+    min_depth = 0.6  # nearest possible object in meters
+    max_depth = 4.0  # farthest object
+    depth_normalized = depth_img.astype(np.float32) / 255.0
+    depth_meters = min_depth + depth_normalized * (max_depth - min_depth)
+
+    # Open3D images
+    depth_o3d = o3d.geometry.Image(depth_meters)
+    rgb_o3d = o3d.geometry.Image(rgb_img)
+
+    # Create RGBD image
+    rgbd_img = o3d.geometry.RGBDImage.create_from_color_and_depth(
+        rgb_o3d, depth_o3d, convert_rgb_to_intensity=False
+    )
+
+    # Camera setup
+    camera_matrix = find_intrinsics(cam_id, calib_file)
+    # https://www.3dgep.com/understanding-the-view-matrix/
+    view_matrix = find_extrinsics(cam_id, calib_file)
+    fx, fy, cx, cy = camera_matrix[0], camera_matrix[4], camera_matrix[2], camera_matrix[5]
+    camera_intrinsic = o3d.camera.PinholeCameraIntrinsic()
+    camera_intrinsic.set_intrinsics(width, height, fx, fy, cx, cy)
+
+    # Create & transform point cloud
+    pcd_raw = o3d.geometry.PointCloud.create_from_rgbd_image(rgbd_img, camera_intrinsic)
+    #pcd_raw.transform(view_matrix)
+    return pcd_raw
+
+
+#function to retrive the camera id form the files name 
+def get_cam_id(file: str):
+    basename = os.path.splitext(file)[0].upper()
+    pattern = r"C\d{4}" # CXXXX 
+    cam_id = re.search(pattern, basename)
+    return cam_id[0]

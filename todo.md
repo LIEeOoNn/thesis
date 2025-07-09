@@ -1,4 +1,12 @@
 # TODO
+## Fragen 
+Soll ich die Normal predictions schon, 
+in `visual_hull()` einfügen, 
+wobei ich auch direkt die Depth einfügen könnte, 
+dafür würde ich dann noch `GeometryReconstruction` struct 
+`torch::Tensor normals;` hinzufügen oder soll ich die Normal und ggf. auch Depth Map erst in `render()` einfügen/erstellen, weil ja immer noch `rift::computeVertexNormals(vertices, normals, faces)` in beiden faellen aufgerufen wird oder soll ich dann hier 
+`GeometryModule::compute_geometry` die normals setzen woebi ich `rift::computeVertexNormals` weglasse wuerde ?
+
 ## High Prio
 1. make pcd out of predictions 
     look for okay normals and good depth scaling 

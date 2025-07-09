@@ -9,6 +9,7 @@ randomImages/
 *.png
 *.pdf
 *.ply
+*.jpeg
 work_dirs
 show_dirs
 *__pycache__*
