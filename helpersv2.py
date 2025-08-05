@@ -1,12 +1,15 @@
+from pickle import NONE
 import cv2 
 import numpy as np 
 from matplotlib import pyplot as plt 
 import logging
 import os
-from typing import Union
+from typing import Union, Any
 import open3d as o3d
 import json 
 import re
+import subprocess
+from pathlib import Path
 
 def normalize_normal(normal_input) -> np.ndarray:
     """
@@ -298,10 +301,10 @@ def find_intrinsics(cam_id :str, file: str):
     return camera_matrix
 
 # camera extrinsics 
-def find_extrinsics(cam_id :str, file: str):
+def find_extrinsics(cam_id :str, file: str) -> Union[None, np.ndarray[Any, np.dtype[Any]]]:
     with open(file, "r") as f:
         calib_data = json.load(f)
-
+    Union[str, np.ndarray]
     # Find the camera with this id
     view_matrix = []
     for camera in calib_data["cameras"]:
@@ -369,6 +372,82 @@ def make_pcd(rgb_image: Union[str, np.ndarray],
 #function to retrive the camera id form the files name 
 def get_cam_id(file: str):
     basename = os.path.splitext(file)[0].upper()
-    pattern = r"C\d{4}" # CXXXX 
-    cam_id = re.search(pattern, basename)
-    return cam_id[0]
+    id = basename.split("_")[1]
+    # look for "CXXXX" pattern
+    if re.search(r"C\d{4}", id):
+        return id
+    # look for number and add 0's 
+    if id.isdigit():
+        return f"C{int(id):04d}"
+    
+    raise ValueError(f"Could not find camera ID from filename: {file}")
+
+
+def get_image_plane_rotation(view_matrix):
+    # Get rotation matrix from view_matrix
+    rotation = view_matrix[:3, :3]
+
+    # OpenCV camera coordinates: x = left, y = down, z = forward
+    # We'll use the camera's "right" vector (i.e., X-axis in camera space)
+    x_axis = rotation[:, 0]
+
+    # Compute angle of the camera's X-axis in the world XY plane
+    # y/x gives us in-plane rotation
+    angle_rad = np.arctan2(x_axis[1], x_axis[0])
+    angle_deg = round(np.degrees(angle_rad) / 90) * 90
+    angle_deg += 90
+
+    return -angle_deg 
+
+def rotate_image(img, cam_id: str, file: str) -> np.ndarray:
+    view_matrix = find_extrinsics(cam_id, file)
+    angle = get_image_plane_rotation(view_matrix)
+
+    if isinstance(img, str):
+        img = cv2.imread(img, cv2.IMREAD_COLOR)
+
+    h, w = img.shape[:2]
+    center = (w / 2, h / 2)
+    
+    rot_matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+
+    # Compute new bounding dimensions
+    # need to do this to preserve information
+    new_w = 2304
+    new_h = 2664
+    # Adjus rotation matrix to account for translation
+    rot_matrix[0, 2] += (new_w / 2) - center[0]
+    rot_matrix[1, 2] += (new_h / 2) - center[1]
+
+    # Perform actual rotation with expanded canvas
+    rotated_img = cv2.warpAffine(img, rot_matrix, (new_w, new_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+
+    return rotated_img
+
+def rotate_imagev2(img, cam_id: str, file: str) -> tuple[np.ndarray, np.ndarray]:
+    view_matrix = find_extrinsics(cam_id, file)
+    angle = get_image_plane_rotation(view_matrix)
+
+    if isinstance(img, str):
+        img = cv2.imread(img, cv2.IMREAD_COLOR)
+
+    h, w = img.shape[:2]
+    center = (w / 2, h / 2)
+    
+    rot_matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+
+    new_w = 2304
+    new_h = 2664
+    rot_matrix[0, 2] += (new_w / 2) - center[0]
+    rot_matrix[1, 2] += (new_h / 2) - center[1]
+
+    rotated_img = cv2.warpAffine(img, rot_matrix, (new_w, new_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+
+    return rotated_img, rot_matrix
+
+def invert_affine(rot_matrix: np.ndarray) -> np.ndarray:
+    # Convert 2x3 affine to 3x3 matrix
+    full_matrix = np.vstack([rot_matrix, [0, 0, 1]])
+    inv_matrix = np.linalg.inv(full_matrix)
+    return inv_matrix[:2, :]
+

@@ -1,70 +1,82 @@
-import open3d as o3d
-import numpy as np
+from helpersv2 import *
+import sys, shutil 
 
-# Load point cloud
-path = "pcd_normal.ply"
-pcd_raw = o3d.io.read_point_cloud(path)
+def run_pipeline(input_dir, output_dir, calib_file, ensemble_size=3, denoise_steps=10, seed=0, domain="indoor"):
+    print(f"Using Python executable: {sys.executable}\nWhich should be geowiz")
 
-print(f"Loaded {len(pcd_raw.points)} points")
-print("Has colors:", pcd_raw.has_colors())
-print("Has normals:", pcd_raw.has_normals())
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+    output_dir = Path(output_dir)
 
-if len(pcd_raw.points) == 0:
-    print("Point cloud is empty!")
-    exit()
+    cam_rotations = {}  # cam_id -> inverse rotation matrix
+    rotated_images = []
 
-# Get bounding box 
-bbox = pcd_raw.get_axis_aligned_bounding_box()
-extent = bbox.get_extent()
-#print("Bounding box extent (x, y, z):", extent)
+    input_dir = Path(input_dir) / "rgb"
+    image_paths = sorted(input_dir.glob("*.jpeg"))  # oder *.png
 
-# Downsample the point cloud
-#pcd_down = pcd_raw.voxel_down_sample(voxel_size=0.0001)
-#print(f"After downsampling: {len(pcd_down.points)} points")
+    print("Rotating input images...")
+    for img_path in image_paths:
+        cam_id = get_cam_id(img_path.name)
+        img = cv2.imread(str(img_path))
+        rotated, rot_matrix = rotate_imagev2(img, cam_id, calib_file)
+        inv_matrix = invert_affine(rot_matrix)
+        rotated_images.append((cam_id, rotated, img_path.stem))  # ohne Suffix
+        cam_rotations[cam_id] = inv_matrix
 
-#if len(pcd_down.points) == 0:
-#    print("All points removed ")
-#    exit()
+    # still a png 
+    rotated_dir = Path(output_dir) / "tmp_rotated"
+    rotated_dir.mkdir(exist_ok=True)
+    for cam_id, img, fname in rotated_images:
+        rotated = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+        png_path = rotated_dir / f"{fname}.png"
+        cv2.imwrite(str(png_path), rotated)
 
-# Remove statistical outliers
-pcd_clean, ind = pcd_raw.remove_statistical_outlier(nb_neighbors=20, std_ratio=1.0)
-print(f"After outlier removal: {len(pcd_clean.points)} points")
+    print("Running inference...")
+    subprocess.run([
+        sys.executable, "GeoWizard/geowizard/run_infer.py",
+        "--input_dir", str(rotated_dir.resolve()),
+        "--output_dir", str(output_dir.resolve()),
+        "--ensemble_size", str(ensemble_size),
+        "--denoise_steps", str(denoise_steps),
+        "--seed", str(seed),
+        "--domain", domain
+    ], check=True)
 
-if len(pcd_clean.points) == 0:
-    print("All points removed as outliers.")
-    exit()
+    normals_dir = Path(output_dir) / "normal_colored"
 
-# Save cleaned point cloud
-#o3d.io.write_point_cloud("normal_clean.ply", pcd_clean, print_progress=True)
-print('written')
-# Visualize 
-#o3d.visualization.draw_geometries([pcd_clean])
-# setting normals 
-colors = np.asarray(pcd_clean.colors)
-normals = (colors - 0.5) * 2.0 # range [0,1] to [-1,1]
-normals = normals / np.linalg.norm(normals, axis=1, keepdims=True) # normalize 
-pcd_clean.normals = o3d.utility.Vector3dVector(normals)
-print("trying to visualize after adding normals")
-#o3d.visualization.draw_geometries([pcd_clean])
-aabb = pcd_clean.get_axis_aligned_bounding_box()
-print(f'aabb values: {aabb}')
-aabb.color = (1, 0, 0) # red
-obb = pcd_clean.get_oriented_bounding_box()
-obb.color = (0, 1, 0) # green 
-o3d.visualization.draw_geometries([pcd_clean, aabb, obb])
-# surface reconstruction 
-mesh, densities = o3d.geometry.TriangleMesh.create_from_point_cloud_poisson(
-            pcd_clean, depth=9)
-print('mesh erstellt')
+    output_normals_dir = Path(output_dir) / "normal"
+    output_normals_dir.mkdir(exist_ok=True)
 
-o3d.visualization.draw_geometries([mesh], mesh_show_back_face=False)
-# rotate the mesh
-rotation = mesh.get_rotation_matrix_from_xyz((np.pi,0,0))
-mesh.rotate(rotation, center=(0,0,0))
-print("trying to visualize after building mesh")
-o3d.visualization.draw_geometries([mesh], mesh_show_back_face=False)
+    print("Rotating predicted normals back to original orientation...")
+    for normal_file in sorted(normals_dir.glob("*.png")):
+        cam_id = get_cam_id(normal_file.name).split("_")[0]
+        normal_img = cv2.imread(str(normal_file))
+        inv_rot = cam_rotations[cam_id]
+        reverted_normal = cv2.warpAffine(normal_img, inv_rot, (2664, 2304), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        jpeg_out = output_normals_dir / normal_file.with_suffix(".jpeg").name
+        cv2.imwrite(str(jpeg_out), reverted_normal)
 
-mesh_uniform = mesh.paint_uniform_color([0.9, 0.8, 0.9])
-mesh_uniform.compute_vertex_normals()
-print("trying to visualize after building uniform mesh")
-o3d.visualization.draw_geometries([mesh_uniform], mesh_show_back_face=False)
+    print(f"Cleaning up ... ")
+    if "tmp_rotated" in str(rotated_dir):
+        shutil.rmtree(str(rotated_dir.resolve()))
+    shutil.rmtree(str(output_dir / "depth_colored"))
+    shutil.rmtree(str(output_dir / "normal_colored"))
+    shutil.rmtree(str(output_dir / "depth_npy"))
+    shutil.rmtree(str(output_dir / "normal_npy"))
+
+    print("Pipeline complete! Normals saved to:", output_normals_dir)
+
+calibration_dome = Path("vci_datasets/bonn_tele_bench_001/calibration_dome.json")
+bonn_tele_bench_001 = Path("vci_datasets/bonn_tele_bench_001")
+frame_dirs = sorted([d for d in bonn_tele_bench_001.iterdir() if d.is_dir() and d.name.startswith("frame_")])
+
+# e.g.
+if __name__ == "__main__":
+    for frame in frame_dirs: 
+        run_pipeline(
+            input_dir=str(frame.resolve()),
+            output_dir=str(frame.resolve()),
+            calib_file=str(calibration_dome.resolve()),
+            ensemble_size=3,
+            denoise_steps=10,
+            domain="indoor",
+        )

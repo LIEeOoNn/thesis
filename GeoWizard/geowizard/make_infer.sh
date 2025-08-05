@@ -42,13 +42,33 @@ python run_infer.py \
     --seed "$seed" \
     --domain "$domain"
 
+# Change to the output directory
+cd "$output_dir" || { echo "Output dir not found!"; exit 1; }
+
+# Rename the normals_colored directory
+if [ -d "normals_colored" ]; then
+  mv normals_colored normals
+else
+  echo "normals_colored directory not found!"
+  exit 1
+fi
+
+# Convert all .png files in normals_jpeg to .jpeg
+cd normals || { echo "Failed to enter normals!"; exit 1; }
+
+for file in *.png; do
+  [ -f "$file" ] || continue  # Skip if no .png files
+  ffmpeg -y -i "$file" "${file%.png}.jpeg"
+done
+
+
 # deleting depth stuff because for now not needed 
 # rm -rf "${output_dir}/depth_colored"
 # rm -rf "${output_dir}/depth_npy"
 # rm -rf "${output_dir}/normal_npy"
 
 # upload the output
-rclone copy "${output_dir}/normal_colored" geowizDropbox:"${drop}" --progress 
+# rclone copy "${output_dir}/normal_colored" geowizDropbox:"${drop}" --progress 
 
 # e.g. usage 
 # ./make_infer.sh \
