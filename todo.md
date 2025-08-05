@@ -39,6 +39,13 @@ pwd: wie immer
 tür code: 3927
 raum: 3.035a
 
+# How to run RIFTCast *app
+```
+$ cd /thesis/vci/RIFTCast
+$ /snap/bin/cmake . -B build
+$ /snap/bin/cmake --build build --parallel --target RIFTCast_app
+$ ./bin/RIFTCast_app
+```
 # DIARY 
 
 ## Week 1
