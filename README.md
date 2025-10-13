@@ -1,47 +1,98 @@
 ## Abstract 
-needs to be written
-
-## Benchmarks
-### Surface Normals 
-here will be a table comparing mine to others 
-(if thats even of interest)
+Telepresence relies on high-quality geometry and shading to convey realistic and immersive experiences. 
+However, normals derived directly from reconstructed geometry, such as those from marching cubes, often produce blocky and unnatural shading. 
+While increasing the mesh resolution can reduce these artifacts, it drastically increases computational cost, making it unsuitable for real-time systems such as RIFTCast.
+<br><br>
+This thesis explores the integration of learning-based normal prediction into the RIFTCast telepresence pipeline to improve shading realism. 
+We compare two state-of-the-art approaches: GeoWizard, a generative foundation model for zero-shot geometry estimation, and DSINE, a task-specific neural network optimized for surface normal prediction. 
+Predicted normal maps from both models are fused across multiple camera views and used to replace geometry-derived normals for fragment shading.
+<br><br>
+Quantitative and qualitative evaluations demonstrate that both models produce smoother and visually superior shading compared to geometry-derived normals. 
+DSINE achieves comparable accuracy to GeoWizard while being over ten times faster, making it more suitable for real-time telepresence applications. 
+The results highlight the potential of integrating learned surface normals into interactive telepresence systems, bridging the gap between geometric reconstruction and dynamic telepresence.
 
 ## Demo 
-### Zero-shot monocurlar surface normal 
 video or images 
 
-## 🔨 Installation
-
+## Setup  
+We need three conda enviorments 
+### GeoWizard
 ```bash
-conda create -n geowiz python=3.9
+conda env create -f geowiz_env.yml
 conda activate geowiz
-pip install -r requirements_exact.txt 
 ```
-
-## Training 
-Refer to [training/README.md](./training/README.md)
-
-
-### Download Checkpoint 
-if i need any they will be listed here 
-
-## Citation 
-
+### DSINE
+```bash
+conda env create -f dsine_env.yml
+conda activate geowiz
 ```
-@misc{Metric3D,
-  author =       {Yin, Wei and Hu, Mu},
-  title =        {OpenMetric3D: An Open Toolbox for Monocular Depth Estimation},
-  howpublished = {\url{https://github.com/YvanYin/Metric3D}},
-  year =         {2024}
+### RIFTCast
+```bash
+conda env create -f riftcast.yml
+conda activate geowiz
+```
+#### switching between GeoWizard or DSINE normals for RIFTCast 
+see "vci/RIFTCast/RIFTCast/src/riftcast/_C/src/DatasetImporter.cpp" line 515 
+
+### BonnTeleBench001 (dataset)
+!TODO add how to get the vci_dataset...
+
+## Usage 
+### GeoWizard
+```bash
+$ cd /thesis/GeoWizard/geowizard
+$ python run_infer.py \
+    --input_dir ${input path} \
+    --output_dir ${output path} \
+    --ensemble_size ${ensemble size} \
+    --denoise_steps ${denoising steps} \
+    --seed ${seed} \
+    --domain ${data type}
+```
+### DSINE
+```bash
+$ cd /thesis/DSINE/projects/dsine/
+$ python test_minimal.py \
+    ./experiments/exp001_cvpr2024/dsine.txt \
+    --input_dir ${input path} \
+    --intrinsic_dir ${intrinsic_dir}
+```
+### RIFTCast
+```
+$ cd /thesis/vci/RIFTCast 
+$ cmake . -B build  or cmake -DCMAKE_BUILD_TYPE=Debug . -B build // debug info
+$ cmake --build build --parallel --target RIFTCast_app
+$ ./bin/RIFTCast_app
+``` 
+### otherwise 
+Someone can use the `run_dsine.py` or `run_geowiz.py` file,
+through changing the paths and parameters there. 
+Make sure to use the right conda env.
+
+## Citations 
+@misc{geowiz,
+      title={GeoWizard: Unleashing the Diffusion Priors for 3D Geometry Estimation from a Single Image}, 
+      author={Xiao Fu and Wei Yin and Mu Hu and Kaixuan Wang and Yuexin Ma and Ping Tan and Shaojie Shen and Dahua Lin and Xiaoxiao Long},
+      year={2024},
+      eprint={2403.12013},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2403.12013}, 
 }
-```
-```
-@article{hu2024metric3dv2,
-  title={Metric3d v2: A versatile monocular geometric foundation model for zero-shot metric depth and surface normal estimation},
-  author={Hu, Mu and Yin, Wei and Zhang, Chi and Cai, Zhipeng and Long, Xiaoxiao and Chen, Hao and Wang, Kaixuan and Yu, Gang and Shen, Chunhua and Shen, Shaojie},
-  journal={IEEE Transactions on Pattern Analysis and Machine Intelligence},
-  year={2024},
-  publisher={IEEE}
+@misc{dsine,
+      title={Rethinking Inductive Biases for Surface Normal Estimation}, 
+      author={Gwangbin Bae and Andrew J. Davison},
+      year={2024},
+      eprint={2403.00712},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2403.00712}, 
 }
-```
-
+@inproceedings{riftcast,
+    title = {RIFTCast: A {Template}-{Free} {End}-to-{End} {Multi}-{View} {Live} {Telepresence} {Framework} and {Benchmark}},
+    author = {Zingsheim, Domenic and Plack, Markus and Dr{\" o}ge, Hannah and Pfeifer, Janelle and Stotko, Patrick and Hullin, Matthias B. and Klein, Reinhard},
+    booktitle = {ACM {Multimedia}},
+    year = {2025},
+    month = {8},
+    doi = {10.1145/3746027.3754789},
+}

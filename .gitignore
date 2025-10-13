@@ -1,15 +1,14 @@
 .DS_Store
+todo.md
 dataset_capturestage/
-GeoWizard/geowizard/output/
-GeoWizard/geowizard/input/capturestage/
-vci/
+# GeoWizard/geowizard/output/
+# GeoWizard/geowizard/input/
 vci_datasets/
-pointclouds/
-randomImages/
 *.png
 *.pdf
 *.ply
 *.jpeg
+*.zip
 work_dirs
 show_dirs
 *__pycache__*

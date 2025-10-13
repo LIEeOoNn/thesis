@@ -8,8 +8,8 @@ from typing import Union, Any
 import open3d as o3d
 import json 
 import re
-import subprocess
-from pathlib import Path
+
+# basicaly just the helper functions from the everything notebook 
 
 def normalize_normal(normal_input) -> np.ndarray:
     """
@@ -424,24 +424,30 @@ def rotate_image(img, cam_id: str, file: str) -> np.ndarray:
 
     return rotated_img
 
-def rotate_imagev2(img, cam_id: str, file: str) -> tuple[np.ndarray, np.ndarray]:
+def getRotationMatrix(cam_id: str, file: str, shape: tuple) -> np.ndarray:
     view_matrix = find_extrinsics(cam_id, file)
     angle = get_image_plane_rotation(view_matrix)
 
-    if isinstance(img, str):
-        img = cv2.imread(img, cv2.IMREAD_COLOR)
-
-    h, w = img.shape[:2]
+    h, w = shape[:2]
     center = (w / 2, h / 2)
     
     rot_matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
-
+    
     new_w = 2304
     new_h = 2664
     rot_matrix[0, 2] += (new_w / 2) - center[0]
     rot_matrix[1, 2] += (new_h / 2) - center[1]
 
-    rotated_img = cv2.warpAffine(img, rot_matrix, (new_w, new_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    return rot_matrix
+
+def rotate_imagev2(img, cam_id: str, file: str) -> tuple[np.ndarray, np.ndarray]:
+
+    if isinstance(img, str):
+        img = cv2.imread(img, cv2.IMREAD_COLOR)
+
+    rot_matrix = getRotationMatrix(cam_id, file, img.shape)
+
+    rotated_img = cv2.warpAffine(img, rot_matrix, (2304, 2664), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
 
     return rotated_img, rot_matrix
 
@@ -451,3 +457,8 @@ def invert_affine(rot_matrix: np.ndarray) -> np.ndarray:
     inv_matrix = np.linalg.inv(full_matrix)
     return inv_matrix[:2, :]
 
+def affine2d_to_rotation3d(affine2d: np.ndarray) -> np.ndarray:
+    rotation3d = np.eye(3)
+    rotation2d = affine2d[:, :2] # Extract 2x2 rotation part
+    rotation3d[:2, :2] = rotation2d
+    return rotation3d
