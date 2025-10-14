@@ -15,7 +15,7 @@ The results highlight the potential of integrating learned surface normals into 
 video or images 
 
 ## Setup  
-We need three conda enviorments 
+We need three conda enviorments which are under [env](thesis/conda_enviorments)
 ### GeoWizard
 ```bash
 conda env create -f geowiz_env.yml
@@ -32,7 +32,7 @@ conda env create -f riftcast.yml
 conda activate geowiz
 ```
 #### switching between GeoWizard or DSINE normals for RIFTCast 
-see "vci/RIFTCast/RIFTCast/src/riftcast/_C/src/DatasetImporter.cpp" line 515 
+see [DatasetImporter.cpp line 515](vci/RIFTCast/RIFTCast/src/riftcast/_C/src/DatasetImporter.cpp#L515) 
 
 ### BonnTeleBench001 (dataset)
 !TODO add how to get the vci_dataset...
@@ -65,7 +65,8 @@ $ cmake --build build --parallel --target RIFTCast_app
 $ ./bin/RIFTCast_app
 ``` 
 ### otherwise 
-Someone can use the `run_dsine.py` or `run_geowiz.py` file,
+Someone can use the [run_dsine](thesis/run_dsine.py) or 
+[run_geowiz.py](thesis/run_geowiz.py) file,
 through changing the paths and parameters there. 
 Make sure to use the right conda env.
 
@@ -78,7 +79,7 @@ Make sure to use the right conda env.
       archivePrefix={arXiv},
       primaryClass={cs.CV},
       url={https://arxiv.org/abs/2403.12013}, 
-}
+} <br><br>
 @misc{dsine,
       title={Rethinking Inductive Biases for Surface Normal Estimation}, 
       author={Gwangbin Bae and Andrew J. Davison},
@@ -87,7 +88,7 @@ Make sure to use the right conda env.
       archivePrefix={arXiv},
       primaryClass={cs.CV},
       url={https://arxiv.org/abs/2403.00712}, 
-}
+} <br><br>
 @inproceedings{riftcast,
     title = {RIFTCast: A {Template}-{Free} {End}-to-{End} {Multi}-{View} {Live} {Telepresence} {Framework} and {Benchmark}},
     author = {Zingsheim, Domenic and Plack, Markus and Dr{\" o}ge, Hannah and Pfeifer, Janelle and Stotko, Patrick and Hullin, Matthias B. and Klein, Reinhard},
