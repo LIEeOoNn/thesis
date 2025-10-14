@@ -13,6 +13,7 @@ test_dataloader_*/
 *.png
 *.jpeg
 *.ply
+
 *.npy
 
 # --- Python build & cache ---
