@@ -15,7 +15,7 @@ The results highlight the potential of integrating learned surface normals into 
 video or images 
 
 ## Setup  
-We need three conda enviorments which are under [env](thesis/conda_enviorments)
+We need three conda enviorments which are under [env](conda_environments)
 ### GeoWizard
 ```bash
 conda env create -f geowiz_env.yml
@@ -65,8 +65,8 @@ $ cmake --build build --parallel --target RIFTCast_app
 $ ./bin/RIFTCast_app
 ``` 
 ### otherwise 
-Someone can use the [run_dsine](thesis/run_dsine.py) or 
-[run_geowiz.py](thesis/run_geowiz.py) file,
+Someone can use the [run_dsine](run_dsine.py) or 
+[run_geowiz](run_geowiz.py) file,
 through changing the paths and parameters there. 
 Make sure to use the right conda env.
 
