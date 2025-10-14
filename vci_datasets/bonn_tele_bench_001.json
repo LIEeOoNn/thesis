@@ -1,0 +1,55 @@
+{
+    "type": "VCI_REAL",
+    "version": "2.1",
+    "dataset": {
+        "frame_count": 1,
+        "start_frame": 0,
+        "path": "/home/student-peplau/thesis/vci_datasets/bonn_tele_bench_001",
+        "camera_path": "calibration.json",
+        "flip_images": true,
+        "flip_masks": false,
+        "to_world": [
+            0,
+            -0.987688,
+            0.156434,
+            1.13572,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.156434,
+            0.987688,
+            -2.6098,
+            0,
+            0,
+            0,
+            1
+        ]
+    },
+    "reconstructor": {
+        "gpu": 1,
+        "floor_offset": 0.0,
+        "level": 10,
+        "partial_masks": true
+    },
+    "renderer": {
+        "gpu": 0
+    },
+    "inpainting": {
+        "enable": true,
+        "path": "/home/zingsheim/Documents/Repositories/RIFTCast/inpainting"
+    },
+    "volume": {
+        "position": [
+            0,
+            1.5,
+            0
+        ],
+        "scale": 1.7
+    },
+    "server": {
+        "ip": "127.0.0.1",
+        "port": 25565
+    }
+}
