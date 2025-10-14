@@ -53,6 +53,11 @@ CMakeCache.txt
 .ruff_cache/
 .ipynb_checkpoints/
 
+#--- Model checkpoints ---
+*.pt
+*.pth
+DSINEbak/projects/dsine/checkpoints/
+
 # --- Project-specific files ---
 vci/vci-websocket_bak/
 vci_datasets/bonn_tele_bench_001
