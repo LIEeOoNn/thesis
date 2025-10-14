@@ -57,10 +57,10 @@ CMakeCache.txt
 #--- Model checkpoints ---
 *.pt
 *.pth
-DSINEbak/projects/dsine/checkpoints/
+DSINE/projects/dsine/checkpoints/
 
 # --- Project-specific files ---
-vci/vci-websocket_bak/
+vci/vci-websocket/
 vci_datasets/bonn_tele_bench_001
 vci_datasets/testing
 plots_old_dataset/
