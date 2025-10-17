@@ -31,8 +31,6 @@ conda activate geowiz
 conda env create -f riftcast.yml
 conda activate geowiz
 ```
-#### switching between GeoWizard or DSINE normals for RIFTCast 
-see [DatasetImporter.cpp line 515](vci/RIFTCast/RIFTCast/src/riftcast/_C/src/DatasetImporter.cpp#L515) 
 
 ### BonnTeleBench001 (dataset)
 !TODO add how to get the vci_dataset...
@@ -57,6 +55,11 @@ $ python test_minimal.py \
     --input_dir ${input path} \
     --intrinsic_dir ${intrinsic_dir}
 ```
+
+Someone can use the [run_dsine](run_dsine.py) or [run_geowiz](run_geowiz.py) file,
+through changing the paths and parameters there. 
+Make sure to use the right conda env.
+
 ### RIFTCast
 ```
 $ cd /thesis/vci/RIFTCast 
@@ -64,11 +67,8 @@ $ cmake . -B build  or cmake -DCMAKE_BUILD_TYPE=Debug . -B build // debug info
 $ cmake --build build --parallel --target RIFTCast_app
 $ ./bin/RIFTCast_app
 ``` 
-### otherwise 
-Someone can use the [run_dsine](run_dsine.py) or 
-[run_geowiz](run_geowiz.py) file,
-through changing the paths and parameters there. 
-Make sure to use the right conda env.
+When running RIFTCast_app, pressing `N` switches between DSINE and GeoWizard normals.
+
 
 ## Citations 
 @misc{geowiz,
