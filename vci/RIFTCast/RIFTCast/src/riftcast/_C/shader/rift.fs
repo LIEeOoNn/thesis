@@ -30,7 +30,7 @@ uniform vec3 light_pos;
 
 // this was the matrix that converted normals from
 // camera space into OpenGL convention
-// mat3 normal_mapping  = mat3(-1,0,0, 0,1,0, 0,0,1);
+mat3 normal_mapping_x  = mat3(-1,0,0, 0,1,0, 0,0,1);
 
 vec3 read_interpolated(vec3 uv)
 {
@@ -101,7 +101,6 @@ void main()
     vec3 colors[NUM_CAMERAS];
     float weights[NUM_CAMERAS];
     vec3 normals[NUM_CAMERAS];
-    vec3 geo_normals[NUM_CAMERAS];
     
     int num_visible = 0;
 
@@ -123,17 +122,15 @@ void main()
             // normal from normal map
             vec3 closest_normal = texture(normal_maps[i], projected.xy).rgb; // [0,1]
             closest_normal = closest_normal * 2.0 - 1.0; // [-1,1]
-            closest_normal.x = -closest_normal.x;
+            closest_normal = normal_mapping_x * closest_normal;
             closest_normal = normalize(closest_normal);
-
             vec3 cam_normal = closest_normal;
             
             float weight = pow(max(0., dot(frag_normal, view_dir)),2.0) * 
                            pow(max(0.0, -dot(view_dir, view_dir_main)),16.0);
             colors[i] = read_color(vec3(projected.xy, float(i)/float(NUM_CAMERAS)));
             weights[i] = weight;
-            normals[i] = cam_normal;    
-            geo_normals[i] = frag_normal;
+            normals[i] = cam_normal;
         }
     }
 
@@ -158,18 +155,18 @@ void main()
     fragColor = vec4(pixel_color, 1.0);
 
     // angular error 
-    float cosTheta = clamp(dot(normalize(frag_normal), normalize(world_normal)), -1.0, 1.0);
-    float angle = degrees(acos(cosTheta));
-    float normErr = clamp(angle / 90.0, 0.0, 1.0);
-    // heatmap
+    // float cosTheta = clamp(dot(normalize(frag_normal), normalize(world_normal)), -1.0, 1.0);
+    // float angle = degrees(acos(cosTheta));
+    // float normErr = clamp(angle / 90.0, 0.0, 1.0);
+    // // heatmap
     //fragColor = vec4(heatmap(normErr), 1.0);
     // gray scale
     //fragColor = vec4(vec3(normErr), 1.0);
 
     // for rotating light 
     //vec3 light_dir = normalize(light_pos - world_vertex);
-    vec3 light_dir = vec3(0.0,1.0,0.0);
-    // here we can switch between using the predicted normal or the geometric normal
+    vec3 light_dir = vec3(0.0,1.0,1.0);
+    // here we can switch between using the predicted normals (world_normal) or the geometric normals (frag_normal)
     float lambert = max(0.0, dot(world_normal, light_dir));
     fragColor *= vec4(lambert, lambert, lambert, 1.0);
 
