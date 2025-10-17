@@ -13,6 +13,7 @@ test_dataloader_*/
 *.png
 *.jpeg
 *.ply
+*.mkv
 
 *.npy
 
@@ -66,3 +67,4 @@ vci_datasets/testing
 plots_old_dataset/
 plots/
 todo.md
+screenshots/

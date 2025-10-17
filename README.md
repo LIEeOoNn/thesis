@@ -12,7 +12,7 @@ DSINE achieves comparable accuracy to GeoWizard while being over ten times faste
 The results highlight the potential of integrating learned surface normals into interactive telepresence systems, bridging the gap between geometric reconstruction and dynamic telepresence.
 
 ## Demo 
-video or images 
+![monocular](video/lambertVideo.mp4)
 
 ## Setup  
 We need three conda enviorments which are under [env](conda_environments)
