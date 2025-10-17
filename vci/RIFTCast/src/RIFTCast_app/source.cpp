@@ -25,6 +25,8 @@
 #include <riftcast/RenderModule.h>
 #include <riftcast/riftcastkernels.h>
 
+#include <cstdlib>
+
 #ifndef ATCG_HEADLESS
     #include <implot.h>
 #endif
@@ -366,7 +368,7 @@ public:
         {
             static float angle = 0.0f;
 
-            angle += 0.05f * delta_time;
+            angle += 0.035f * delta_time;  // was 0.05f but trying to make it slower
 
             float c = glm::cos(atcg::Constants::two_pi<float>() * angle);
             float s = glm::sin(atcg::Constants::two_pi<float>() * angle);
@@ -543,6 +545,20 @@ public:
         if(event->getKeyCode() == ATCG_KEY_K)
         {
             camera_ride = !camera_ride;
+        }
+
+        if(event->getKeyCode() == ATCG_KEY_N)
+        {
+            const char* env = std::getenv("GEOWIZARD");
+            bool geowizard = env && std::string(env) == "1";
+            geowizard = !geowizard;
+            #ifndef _WIN32
+                setenv("GEOWIZARD", geowizard ? "1" : "0", 1);
+            #else 
+                _putenv_s("GEOWIZARD", geowizard ? "1" : "0");
+            #endif
+                ATCG_INFO("Normals source {}", geowizard ? "GeoWizard" : "DSINE");
+
         }
 
         return true;

@@ -502,6 +502,12 @@ std::vector<torch::Tensor> VCIRealDatasetImporter::getNormals(const uint32_t fra
     torch::Tensor host_valid = valid.to(torch::kCPU);
     float total_size = 0;
 
+    // if (getenv("GEOWIZARD") != nullptr && std::string(getenv("GEOWIZARD")) == "1") {
+    //     ATCG_INFO("Using Geowizard normals");
+    // } else {
+    //     ATCG_INFO("Using DSine normals");
+    // }
+    
     for (int i = 0; i < num_cameras(); ++i) {
         if (host_valid.index({i}).item<int>() == 0) {
             continue; // skip invalid cameras
@@ -512,11 +518,15 @@ std::vector<torch::Tensor> VCIRealDatasetImporter::getNormals(const uint32_t fra
         // construct path
         std::stringstream frame;
         frame << std::setfill('0') << std::setw(5) << frame_idx;
-        // !TODO here you can switch between geowizard and dsine normals
-        // geowizard normals
-        //std::string normal_path = _root_path + "/frame_" + frame.str() + "/normal/rgb_" + std::to_string(id) + "_pred_colored.png";
-        // dsine normals 
-        std::string normal_path = _root_path + "/frame_" + frame.str() + "/normal_dsine/rgb_" + std::to_string(id) + ".png";
+        // here you can switch between geowizard and dsine normals
+        std::string normal_path;
+        if (getenv("GEOWIZARD") != nullptr && std::string(getenv("GEOWIZARD")) == "1") {
+            // use geowizard normals
+            normal_path = _root_path + "/frame_" + frame.str() + "/normal/rgb_" + std::to_string(id) + "_pred_colored.png";
+        } else {
+            // dsine normals
+            normal_path = _root_path + "/frame_" + frame.str() + "/normal_dsine/rgb_" + std::to_string(id) + ".png";
+        }
 
         auto image = atcg::IO::imread(normal_path, 1.0f); // disabled gamma correction 
         auto normal_tensor = image->data();
