@@ -30,7 +30,7 @@
     "reconstructor": {
         "gpu": 1,
         "floor_offset": 0.0,
-        "level": 10,
+        "level": 9,
         "partial_masks": true
     },
     "renderer": {
