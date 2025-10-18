@@ -2,7 +2,7 @@
     "type": "VCI_REAL",
     "version": "2.1",
     "dataset": {
-        "frame_count": 1,
+        "frame_count": 250,
         "start_frame": 0,
         "path": "/home/student-peplau/thesis/vci_datasets/bonn_tele_bench_001",
         "camera_path": "calibration.json",
