@@ -37,7 +37,7 @@ conda activate geowiz
 ```
 
 ### BonnTeleBench001 (dataset)
-!TODO add how to get the vci_dataset...
+Downlaod the dataset from [here](https://huggingface.co/datasets/LIEeOoNn/thesis/tree/main) and move it to [vci_datasets](vci_datasets).
 
 ## Usage 
 ### GeoWizard
